@@ -1503,6 +1503,34 @@
 
   <p>After decoding a source map, source map consumers can use the resulting Decoded Source Map Records to look up position information for debugging or other use cases. This section describes the behaviour of typical operations that may be supported by source map consumers.</p>
   <p>The GetOriginalPositions operation may be used to query the positions in an original source that correspond to a position in the generated code. For example, this can be used in a debugger to navigate from the generated code to the original source based on a user's mouse click.</p>
+  <p>The ComposeSourceMaps operation may be used when generated code is the result of more than one transformation, each of which produced its own source map. For example, a minifier's source map can be composed with that of the compiler that produced the minifier's input, giving a single source map from the minified code to the originally authored sources. Similarly, when a bundler combines files that were each produced by a compiler, the bundler's source map can be composed with the source maps of those files, giving a single source map from the bundle to the originally authored sources.</p>
+
+  <emu-clause id="sec-getmappingsforposition" type="abstract operation">
+    <h1>
+      GetMappingsForPosition (
+        _sourceMapRecord_: a Decoded Source Map Record,
+        _generatedPosition_: a Position Record,
+      ): a List of Decoded Mapping Records
+    </h1>
+    <dl class="header">
+      <dt>description</dt>
+      <dd>It returns the <emu-xref href="#decoded-mapping-record">mappings</emu-xref> of _sourceMapRecord_ that apply to _generatedPosition_: those whose [[GeneratedPosition]] is the last one that does not occur after _generatedPosition_.</dd>
+    </dl>
+    <emu-alg>
+      1. Let _mappings_ be _sourceMapRecord_.[[Mappings]].
+      1. Let _last_ be *null*.
+      1. Let _mappingsForPosition_ be a new empty List.
+      1. For each element _mapping_ of _mappings_, in reverse List order, do
+        1. If _last_ is *null*, then
+          1. If the result of performing ComparePositions(_mapping_.[[GeneratedPosition]], _generatedPosition_) is ~lesser~ or ~equal~, then
+            1. Set _last_ to _mapping_.
+      1. If _last_ is not *null*, then
+        1. For each element _mapping_ of _mappings_, do
+          1. If the result of performing ComparePositions(_last_.[[GeneratedPosition]], _mapping_.[[GeneratedPosition]]) is ~equal~, then
+            1. Append _mapping_ to _mappingsForPosition_.
+      1. Return _mappingsForPosition_.
+    </emu-alg>
+  </emu-clause>
 
   <emu-clause id="sec-GetOriginalPositions" type="abstract operation">
     <h1>
@@ -1513,19 +1541,84 @@
     </h1>
     <dl class="header"></dl>
     <emu-alg>
-      1. Let _mappings_ be _sourceMapRecord_.[[Mappings]].
-      1. Let _last_ be *null*.
       1. Let _originalPositions_ be a new empty List.
-      1. For each element _mapping_ of _mappings_, in reverse List order, do
-        1. If _last_ is *null*, then
-          1. If the result of performing ComparePositions(_mapping_.[[GeneratedPosition]], _generatedPosition_) is ~lesser~ or ~equal~, then
-            1. Set _last_ to _mapping_.
-      1. If _last_ is not *null*, then
-        1. For each element _mapping_ of _mappings_, do
-          1. If the result of performing ComparePositions(_last_.[[GeneratedPosition]], _mapping_.[[GeneratedPosition]]) is ~equal~, then
-            1. Append _mapping_.[[OriginalPosition]] to _originalPositions_.
+      1. For each element _mapping_ of GetMappingsForPosition(_sourceMapRecord_, _generatedPosition_), do
+        1. Append _mapping_.[[OriginalPosition]] to _originalPositions_.
       1. Return _originalPositions_.
     </emu-alg>
+  </emu-clause>
+
+  <emu-clause id="sec-composemapping" type="abstract operation">
+    <h1>
+      ComposeMapping (
+        _mapping_: a Decoded Mapping Record,
+        _olderMap_: a Decoded Source Map Record,
+      ): a List of Decoded Mapping Records
+    </h1>
+    <dl class="header">
+      <dt>description</dt>
+      <dd>It returns the <emu-xref href="#decoded-mapping-record">mappings</emu-xref> that replace _mapping_, whose original position is a position in generated code described by _olderMap_: one for each mapping of _olderMap_ that applies to that position, each with the generated position of _mapping_.</dd>
+    </dl>
+    <emu-alg>
+      1. Let _generatedPosition_ be _mapping_.[[GeneratedPosition]].
+      1. Let _originalPosition_ be _mapping_.[[OriginalPosition]].
+      1. Assert: _originalPosition_ is not *null*.
+      1. Let _intermediatePosition_ be a new Position Record { [[Line]]: _originalPosition_.[[Line]], [[Column]]: _originalPosition_.[[Column]] }.
+      1. Let _olderMappings_ be GetMappingsForPosition(_olderMap_, _intermediatePosition_).
+      1. Let _composedMappings_ be a new empty List.
+      1. If _olderMappings_ is empty, then
+        1. Append a new Decoded Mapping Record { [[GeneratedPosition]]: _generatedPosition_, [[OriginalPosition]]: *null*, [[Name]]: *null* } to _composedMappings_.
+        1. NOTE: Without this <emu-xref href="#decoded-mapping-record">mapping</emu-xref>, the preceding one would appear to extend over this position.
+      1. For each element _olderMapping_ of _olderMappings_, do
+        1. If _olderMapping_.[[OriginalPosition]] is *null*, then
+          1. Append a new Decoded Mapping Record { [[GeneratedPosition]]: _generatedPosition_, [[OriginalPosition]]: *null*, [[Name]]: *null* } to _composedMappings_.
+        1. Else,
+          1. Let _name_ be _olderMapping_.[[Name]].
+          1. If _name_ is *null*, set _name_ to _mapping_.[[Name]].
+          1. Append a new Decoded Mapping Record { [[GeneratedPosition]]: _generatedPosition_, [[OriginalPosition]]: _olderMapping_.[[OriginalPosition]], [[Name]]: _name_ } to _composedMappings_.
+      1. Return _composedMappings_.
+    </emu-alg>
+  </emu-clause>
+
+  <emu-clause id="sec-composesourcemaps" type="abstract operation">
+    <h1>
+      ComposeSourceMaps (
+        _newerMap_: a Decoded Source Map Record,
+        _olderMaps_: a List of either Decoded Source Map Records or *null*,
+      ): a Decoded Source Map Record
+    </h1>
+    <dl class="header">
+      <dt>description</dt>
+      <dd>It returns a source map for the same generated code as _newerMap_, in which each <emu-xref href="#decoded-mapping-record">mapping</emu-xref> into a source that has a source map in _olderMaps_ is replaced by the mappings of that source map that apply to its original position. _olderMaps_ has one element for each element of _newerMap_.[[Sources]]: a source map describing that source, if the source is itself generated code, or *null* otherwise.</dd>
+    </dl>
+    <emu-alg>
+      1. Let _newerSources_ be _newerMap_.[[Sources]].
+      1. Let _sourceCount_ be the number of elements of _newerSources_.
+      1. Assert: The number of elements of _olderMaps_ is _sourceCount_.
+      1. Let _sources_ be a new empty List.
+      1. Let _index_ be 0.
+      1. Repeat, while _index_ &lt; _sourceCount_,
+        1. Let _olderMap_ be _olderMaps_[_index_].
+        1. If _olderMap_ is *null*, then
+          1. If _sources_ does not contain _newerSources_[_index_], append _newerSources_[_index_] to _sources_.
+        1. Else,
+          1. For each element _olderSource_ of _olderMap_.[[Sources]], do
+            1. If _sources_ does not contain _olderSource_, append _olderSource_ to _sources_.
+        1. Set _index_ to _index_ + 1.
+      1. Let _mappings_ be a new empty List.
+      1. For each element _mapping_ of _newerMap_.[[Mappings]], do
+        1. Let _olderMap_ be *null*.
+        1. If _mapping_.[[OriginalPosition]] is not *null*, then
+          1. Let _sourceIndex_ be the index of _mapping_.[[OriginalPosition]].[[Source]] in _newerSources_.
+          1. Set _olderMap_ to _olderMaps_[_sourceIndex_].
+        1. If _olderMap_ is *null*, then
+          1. Append _mapping_ to _mappings_.
+        1. Else,
+          1. For each element _composedMapping_ of ComposeMapping(_mapping_, _olderMap_), do
+            1. Append _composedMapping_ to _mappings_.
+      1. Return the Decoded Source Map Record { [[File]]: _newerMap_.[[File]], [[Sources]]: _sources_, [[Mappings]]: _mappings_ }.
+    </emu-alg>
+    <emu-note>For any generated position, the original positions given by GetOriginalPositions for the returned source map are those given by GetOriginalPositions for _newerMap_, except that each one whose source has a source map in _olderMaps_ is replaced by the original positions that GetOriginalPositions gives for it in that source map, or by *null* if there are none.</emu-note>
   </emu-clause>
 </emu-clause>
 
