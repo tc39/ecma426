@@ -1794,11 +1794,11 @@ return lastURL;</code></pre>
         1. Let _lineDelta_ be _lookupPosition_.[[Line]] - _mapping_.[[GeneratedPosition]].[[Line]].
         1. Assert: _lineDelta_ ≥ 0.
         1. If _lineDelta_ is 0, then
-          1. Let _columnDelta_ be _lookupPosition_.[[Column]] - _mapping_.[[GeneratedPosition]].[[Column]].
+          1. Let _column_ be _mapping_.[[OriginalPosition]].[[Column]] + _lookupPosition_.[[Column]] - _mapping_.[[GeneratedPosition]].[[Column]].
         1. Else,
-          1. Let _columnDelta_ be 0.
-        1. Assert: _columnDelta_ ≥ 0.
-        1. Return a new Original Position Record { [[Source]]: _mapping_.[[Source]], [[Line]]: _mapping_.[[OriginalPosition]].[[Line]] + _lineDelta_, [[Column]]: _mapping_.[[OriginalPosition]].[[Column]] + _columnDelta_ }.
+          1. Let _column_ be _lookupPosition_.[[Column]].
+        1. Assert: _column_ ≥ 0.
+        1. Return a new Original Position Record { [[Source]]: _mapping_.[[Source]], [[Line]]: _mapping_.[[OriginalPosition]].[[Line]] + _lineDelta_, [[Column]]: _column_ }.
       </emu-alg>
     </emu-clause>
   </ins>
