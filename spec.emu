@@ -1065,7 +1065,9 @@
         <dd>It returns a new List containing the elements of _mappings_ ordered by their [[GeneratedPosition]] fields. Elements whose generated positions are equal keep their relative order from _mappings_.</dd>
       </dl>
       <emu-alg>
-        1. [declared="a,b"] Let _sortedMappings_ be a List whose elements are exactly the elements of _mappings_, ordered such that for any two elements _a_ and _b_ of _sortedMappings_ where _a_ precedes _b_, ComparePositions(_a_.[[GeneratedPosition]], _b_.[[GeneratedPosition]]) is ~lesser~ or ~equal~, and if it is ~equal~ then _a_ also precedes _b_ in _mappings_.
+        1. [declared="a,b"] Let _sortedMappings_ be a List whose elements are exactly the elements of _mappings_, ordered such that for any two elements _a_ and _b_ of _sortedMappings_:
+          * if ComparePositions(_a_.[[GeneratedPosition]], _b_.[[GeneratedPosition]]) is ~lesser~, _a_ precedes _b_.
+          * if ComparePositions(_a_.[[GeneratedPosition]], _b_.[[GeneratedPosition]]) is ~equal~, _a_ precedes _b_ if and only if _a_ precedes _b_ in _mappings_.
         1. Return _sortedMappings_.
       </emu-alg>
       <emu-note>
