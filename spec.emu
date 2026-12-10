@@ -1069,7 +1069,7 @@
         1. Return _sortedMappings_.
       </emu-alg>
       <emu-note>
-        <p>Since SortMappings is a stable sort, keyed on generated position, generators that emit several mappings for the same generated position should emit them in the order they want consumers to see.</p>
+        <p>SortMapping performs a stable sort: it does not change the relative position of two elements that compare equal.</p>
       </emu-note>
     </emu-clause>
 
