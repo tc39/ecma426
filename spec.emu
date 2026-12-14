@@ -1094,7 +1094,7 @@
           <p>The |BindingIdentifier| for |FunctionDeclaration|, |FunctionExpression|, |AsyncFunctionDeclaration|, |AsyncFunctionExpression|, |GeneratorDeclaration|, |GeneratorExpression|, |AsyncGeneratorDeclaration|, and |AsyncGeneratorExpression| if it exists, or the opening parenthesis `(` preceding the |FormalParameters| otherwise.</p>
 
           <p>
-            Source map generators may chose to emit a named mapping on the opening parenthesis regardless of
+            Source map generators may choose to emit a named mapping on the opening parenthesis regardless of
             the presence of the |BindingIdentifier|.
           </p>
         </li>
@@ -1107,13 +1107,13 @@
             </li>
             <li>
               <p>The opening parenthesis `(` where |ArrowFunction| or |AsyncArrowFunction| is produced with |ArrowFormalParameters|.</p>
-              <p>Source map generators may chose to additionally emit a named mapping on the `=>` token for consistency with the previous case.</p>
+              <p>Source map generators may choose to additionally emit a named mapping on the `=>` token for consistency with the previous case.</p>
             </li>
           </ul>
         </li>
         <li>
           <p>The |ClassElementName| for |MethodDefinition|. This includes generators, async methods, async generators and accessors. For |MethodDefinition| where |ClassElementName| is *"constructor"*, the [[Name]] should be the original class name if applicable.</p>
-          <p>Source map generators may chose to additionally emit a named mapping on the opening parenthesis `(`.</p>
+          <p>Source map generators may choose to additionally emit a named mapping on the opening parenthesis `(`.</p>
         </li>
         <li>
           <p>Source map generators may emit named mapping for |IdentifierReference| in |Expression|.</p>
