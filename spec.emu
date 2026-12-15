@@ -573,7 +573,7 @@
     "sources": ["foo.js", "bar.js"],
     "sourcesContent": [null, null],
     "names": ["src", "maps", "are", "fun"],
-    "mappings": "A,AAAB;;ABCDE",
+    "mappings": "A,CAAC;;ACCDE",
     "ignoreList": [0]
   }
   </code></pre>
@@ -1212,7 +1212,7 @@
           "file": "section.js",
           "sources": ["foo.js", "bar.js"],
           "names": ["src", "maps", "are", "fun"],
-          "mappings": "AAAA,E;;ABCDE"
+          "mappings": "AAAA,E;;ACCAE"
         }
       },
       {
@@ -1222,7 +1222,7 @@
           "file": "another_section.js",
           "sources": ["more.js"],
           "names": ["more", "is", "better"],
-          "mappings": "AAAA,E;AACA,C;ABCDE"
+          "mappings": "AAAA,E;AACA,C;AACAE"
         }
       }
     ]
