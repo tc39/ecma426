@@ -1350,9 +1350,7 @@
       <emu-note example>
         <p>The following JavaScript code links to a source map, but it does not do so <emu-xref href="#umambiguous-linking">unambiguously</emu-xref>:</p>
 
-        <pre><code class="javascript">let a = &#x60;
-//# sourceMappingURL=foo.js.map
-// &#x60;</code></pre>
+        <pre><code class="javascript">let a = 0; //# sourceMappingURL=foo.js.map</code></pre>
 
         <p>Extracting a source map URL from it <emu-xref href="#sec-JavaScriptExtractSourceMapURL-through-parsing">through parsing</emu-xref> gives `foo.js.map`, while <emu-xref href="#sec-JavaScriptExtractSourceMapURL-without-parsing">without parsing</emu-xref> gives *null*.</p>
       </emu-note>
