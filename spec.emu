@@ -74,6 +74,8 @@
   shortname: ECMA-426
   status: draft
   location: https://tc39.es/ecma426/
+  boilerplate:
+    copyright: alternative
 </pre>
 <p><img src="img/ecma-logo.svg" id="ecma-logo" alt="Ecma International logo"></p>
 <div id="metadata-block">
@@ -105,7 +107,7 @@
     <li>Support server-side stack trace deobfuscation</li>
   </ul>
   <p>The <emu-not-ref>original source</emu-not-ref> map format (v1) was created by Joseph Schorr for use by Closure Inspector to enable source-level debugging of optimized JavaScript code (although the format itself is language agnostic). However, as the size of the projects using source maps expanded, the verbosity of the format started to become a problem. The v2 format (Source Map Revision 2 Proposal) was created by trading some simplicity and flexibility to reduce the overall size of the source map. Even with the changes made with the v2 version of the format, the source map file size was limiting its usefulness. The v3 format is based on suggestions made by Pavel Podivilov (Google).</p>
-  <p>The source map format does not have version numbers anymore, and it is instead hard-coded to always be "3".</p>
+  <p>The source map format does not have version numbers anymore, and it is instead hard-coded to always be “3”.</p>
   <p>In 2023-2024, the source map format was developed into a more precise Ecma standard, with significant contributions from many people. Further iteration on the source map format is expected to come from TC39-TG4.</p>
   <p>
     Asumu Takikawa, Nicolò Ribaudo, Jon Kuperman<br>
@@ -211,14 +213,14 @@
         </emu-clause>
       </blockquote>
 
-      <p>All calls to abstract operations that return completion records are implicitly assumed to be wrapped by a ReturnIfAbrupt macro, unless they are explicitly wrapped by an explicit Completion call. For example:</p>
+      <p>All calls to abstract operations that return completion records are implicitly assumed to be wrapped by ECMA-262's `?` <a href="https://tc39.es/ecma262/#sec-shorthands-for-unwrapping-completion-records">shorthand for unwrapping completion records</a>, unless they are wrapped by an explicit Completion call. For example:</p>
       <emu-alg example>
         1. Let _result_ be GetTheAnswer(_value_).
         1. Let _second_ be Completion(GetTheAnswer(_value_)).
       </emu-alg>
       <p>is equivalent to:</p>
       <emu-alg example>
-        1. Let _result_ be ReturnIfAbrupt(GetTheAnswer(_value_)).
+        1. Let _result_ be ? GetTheAnswer(_value_).
         1. Let _second_ be Completion(GetTheAnswer(_value_)).
       </emu-alg>
     </emu-clause>
@@ -270,14 +272,14 @@
     <dt><dfn id="sec-terms-and-definitions-colun">column</dfn></dt>
     <dd>
       <p>zero-based indexed offset within a line of the generated code, computed as UTF-16 code units for JavaScript and CSS source maps, and as byte indices in the binary content (represented as a single line) for WebAssembly source maps.</p>
-      <emu-note>That means that "A" (`LATIN CAPITAL LETTER A`) measures as 1 code unit, and "🔥" (`FIRE`) measures as 2 code units. Source maps for other content types may diverge from this.</emu-note>
+      <emu-note>That means that “A” (`LATIN CAPITAL LETTER A`) measures as 1 code unit, and “🔥” (`FIRE`) measures as 2 code units. Source maps for other content types may diverge from this.</emu-note>
     </dd>
   </dl>
 </emu-clause>
 
 <emu-clause id="sec-base64-vlq">
   <h1>base64 VLQ</h1>
-  <p>A <dfn id="sec-base64-vlq">base64 VLQ</dfn> is a <emu-xref href="#sec-references-informative">base64</emu-xref>-encoded variable-length quantity, where the most significant bit (the 6th bit) is used as the continuation bit, and the "digits" are encoded into the string least significant first, and where the least significant bit of the first digit is used as the sign bit.</p>
+  <p>A <dfn id="sec-base64-vlq">base64 VLQ</dfn> is a <emu-xref href="#sec-references-informative">base64</emu-xref>-encoded variable-length quantity, where the most significant bit (the 6th bit) is used as the continuation bit, and the “digits” are encoded into the string least significant first, and where the least significant bit of the first digit is used as the sign bit.</p>
   <emu-note>The values that can be represented by the base64 VLQ encoding are limited to 32-bit quantities until some use case for larger values is presented. This means that values exceeding 32-bits are invalid and implementations may reject them. The sign bit is counted towards the limit, but the continuation bits are not.</emu-note>
   <emu-note example>
     The string `"iB"` represents a base64 VLQ with two digits. The first digit `"i"` encodes the bit pattern `0b100010`, which has a continuation bit of `1` (the VLQ continues), a sign bit of `0` (non-negative), and the value bits `0b0001`. The second digit `B` encodes the bit pattern `0b000001`, which has a continuation bit of `0`, no sign bit, and value bits `0b00001`. The decoding of this VLQ string is the number 17.
@@ -295,11 +297,11 @@
       TerminalDigit
       ContinuationDigit VlqDigitList
 
-    TerminalDigit ::
+    TerminalDigit :: one of
       `A` `B` `C` `D` `E` `F` `G` `H` `I` `J` `K` `L` `M` `N` `O` `P` `Q` `R`
       `S` `T` `U` `V` `W` `X` `Y` `Z` `a` `b` `c` `d` `e` `f`
 
-    ContinuationDigit ::
+    ContinuationDigit :: one of
       `g` `h` `i` `j` `k` `l` `m` `n` `o` `p` `q` `r` `s` `t` `u` `v` `w` `x`
       `y` `z` `0` `1` `2` `3` `4` `5` `6` `7` `8` `9` `+` `/`
   </emu-grammar>
@@ -345,7 +347,7 @@
       1. Return _left_ + _right_ × 2<sup>5</sup>.
     </emu-alg>
     <emu-grammar>
-      TerminalDigit ::
+      TerminalDigit :: one of
         `A` `B` `C` `D` `E` `F` `G` `H` `I` `J` `K` `L` `M` `N` `O` `P` `Q` `R`
         `S` `T` `U` `V` `W` `X` `Y` `Z` `a` `b` `c` `d` `e` `f`
     </emu-grammar>
@@ -356,7 +358,7 @@
       1. Return _value_.
     </emu-alg>
     <emu-grammar>
-      ContinuationDigit ::
+      ContinuationDigit :: one of
         `g` `h` `i` `j` `k` `l` `m` `n` `o` `p` `q` `r` `s` `t` `u` `v` `w` `x`
         `y` `z` `0` `1` `2` `3` `4` `5` `6` `7` `8` `9` `+` `/`
     </emu-grammar>
@@ -433,7 +435,7 @@
     </h1>
     <dl class="header">
       <dt>description</dt>
-      <dd>It returns a List containing all elements of _array_, so that it can be iterated by algorithms using "For each".</dd>
+      <dd>It returns a List containing all elements of _array_, so that it can be iterated by algorithms using “For each”.</dd>
     </dl>
     <emu-alg>
       1. Let _length_ be JSONObjectGet(_array_, *"length"*).
@@ -453,7 +455,7 @@
     <h1>
       StringSplit (
         _string_: a String,
-        _separators_: a List of String,
+        _separators_: a List of non-empty Strings,
       ): a List of Strings
     </h1>
     <dl class="header">
@@ -688,7 +690,7 @@
         1. <ins>Let _rangeMappingsField_ be GetOptionalString(_json_, *"rangeMappings"*).</ins>
         1. <ins>Let _rangeMappings_ be DecodeRangeMappings(_rangeMappingsField_).</ins>
         1. <ins>Perform UpdateMappingsForRangeMappings(_mappings_, _rangeMappings_).</ins>
-        1. [declared="a,b"] Sort _mappings_ in ascending order, with a Decoded Mapping Record _a_ being less than a Decoded Mapping Record _b_ if ComparePositions(_a_.[[GeneratedPosition]], _b_.[[GeneratedPosition]]) is ~lesser~.
+        1. Set _mappings_ to SortMappings(_mappings_).
         1. Return the Decoded Source Map Record { [[File]]: _fileField_, [[Sources]]: _sources_, [[Mappings]]: _mappings_ }.
       </emu-alg>
 
@@ -728,7 +730,7 @@
               1. Append _item_ to _list_.
             1. Else,
               1. Optionally report an error.
-              1. Append *""* to _list_.
+              1. Append the empty String to _list_.
           1. Return _list_.
         </emu-alg>
       </emu-clause>
@@ -761,7 +763,7 @@
       <emu-clause id="sec-GetOptionalListOfArrayIndexes" type="abstract operation">
         <h1>
           GetOptionalListOfArrayIndexes (
-            _object_: an Object,
+            _object_: a JSON object,
             _key_: a String,
           ): a List of non-negative integers
         </h1>
@@ -774,16 +776,15 @@
             1. Optionally report an error.
             1. Return _list_.
           1. For each element _item_ of JSONArrayIterate(_values_), do
-            1. If _item_ is an integral Number, _item_ ≠ *+0*<sub>𝔽</sub>, and _item_ ≥ *+0*<sub>𝔽</sub>, then
+            1. If _item_ is an integral Number, and _item_ ≥ *+0*<sub>𝔽</sub>, then
               1. Append ℝ(_item_) to _list_.
             1. Else,
-              1. If _item_ ≠ *null*, optionally report an error.
-              1. Append *null* to _list_.
+              1. Optionally report an error.
           1. Return _list_.
         </emu-alg>
         <!--
            TODO:
-          Should the "If _item_ ≠ *null*, optionally report an error" step be
+          Should the “If _item_ ≠ *null*, optionally report an error” step be
           removed, so that the list only contains numbers?
         -->
       </emu-clause>
@@ -1062,6 +1063,27 @@
       </emu-alg>
     </emu-clause>
 
+    <emu-clause id="sec-sortmappings" type="abstract operation">
+      <h1>
+        SortMappings (
+          _mappings_: a List of Decoded Mapping Records,
+        ): a List of Decoded Mapping Records
+      </h1>
+      <dl class="header">
+        <dt>description</dt>
+        <dd>It returns a new List containing the elements of _mappings_ ordered by their [[GeneratedPosition]] fields. Elements whose generated positions are equal keep their relative order from _mappings_.</dd>
+      </dl>
+      <emu-alg>
+        1. [declared="a,b"] Let _sortedMappings_ be a List whose elements are exactly the elements of _mappings_, ordered such that for any two elements _a_ and _b_ of _sortedMappings_:
+          * if ComparePositions(_a_.[[GeneratedPosition]], _b_.[[GeneratedPosition]]) is ~lesser~, _a_ precedes _b_.
+          * if ComparePositions(_a_.[[GeneratedPosition]], _b_.[[GeneratedPosition]]) is ~equal~, _a_ precedes _b_ if and only if _a_ precedes _b_ in _mappings_.
+        1. Return _sortedMappings_.
+      </emu-alg>
+      <emu-note>
+        <p>SortMapping performs a stable sort: it does not change the relative position of two elements that compare equal.</p>
+      </emu-note>
+    </emu-clause>
+
     <emu-clause id="sec-mappings-for-generated-javascript-code">
       <h1>Mappings for generated JavaScript code</h1>
 
@@ -1088,10 +1110,10 @@
 
       <p>The following enumeration lists productions of the <a href="https://tc39.es/ecma262/#sec-syntactic-grammar">ECMAScript Syntactic Grammar</a> and the respective token or non-terminal (on the right-hand side of the production) for which source map generators should emit a named mapping. The <emu-xref href="#decoded-mapping-record">mapping</emu-xref> entry created for such tokens shall follow section <emu-xref href="#sec-mappings-for-generated-javascript-code"></emu-xref>.</p>
 
-      <p>The enumeration should be understood as the "minimum". In general, source map generators are free to emit any additional named mappings.</p>
+      <p>The enumeration should be understood as the “minimum”. In general, source map generators are free to emit any additional named mappings.</p>
 
       <emu-note>
-        The enumeration also lists tokens where generators "may" emit named mappings in addition to the tokens where they "should". These reflect the reality where existing tooling emits or expects named mappings. The duplicated named mapping is comparably cheap: Indices into names are encoded relative to each other so subsequent mappings to the same name are encoded as 0 (`A`).
+        The enumeration also lists tokens where generators “may” emit named mappings in addition to the tokens where they “should”. These reflect the reality where existing tooling emits or expects named mappings. The duplicated named mapping is comparably cheap: Indices into names are encoded relative to each other so subsequent mappings to the same name are encoded as 0 (`A`).
       </emu-note>
 
       <ul>
@@ -1102,7 +1124,7 @@
           <p>The |BindingIdentifier| for |FunctionDeclaration|, |FunctionExpression|, |AsyncFunctionDeclaration|, |AsyncFunctionExpression|, |GeneratorDeclaration|, |GeneratorExpression|, |AsyncGeneratorDeclaration|, and |AsyncGeneratorExpression| if it exists, or the opening parenthesis `(` preceding the |FormalParameters| otherwise.</p>
 
           <p>
-            Source map generators may chose to emit a named mapping on the opening parenthesis regardless of
+            Source map generators may choose to emit a named mapping on the opening parenthesis regardless of
             the presence of the |BindingIdentifier|.
           </p>
         </li>
@@ -1115,13 +1137,13 @@
             </li>
             <li>
               <p>The opening parenthesis `(` where |ArrowFunction| or |AsyncArrowFunction| is produced with |ArrowFormalParameters|.</p>
-              <p>Source map generators may chose to additionally emit a named mapping on the `=>` token for consistency with the previous case.</p>
+              <p>Source map generators may choose to additionally emit a named mapping on the `=>` token for consistency with the previous case.</p>
             </li>
           </ul>
         </li>
         <li>
           <p>The |ClassElementName| for |MethodDefinition|. This includes generators, async methods, async generators and accessors. For |MethodDefinition| where |ClassElementName| is *"constructor"*, the [[Name]] should be the original class name if applicable.</p>
-          <p>Source map generators may chose to additionally emit a named mapping on the opening parenthesis `(`.</p>
+          <p>Source map generators may choose to additionally emit a named mapping on the opening parenthesis `(`.</p>
         </li>
         <li>
           <p>Source map generators may emit named mapping for |IdentifierReference| in |Expression|.</p>
@@ -1336,13 +1358,13 @@
           _sources_: a List of either Strings or *null*,
           _sourcesContent_: a List of either Strings or *null*,
           _ignoreList_: a List of non-negative integers,
-        ): a Decoded Source Record
+        ): a List of Decoded Source Record
       </h1>
       <dl class="header"></dl>
       <emu-alg>
         1. Let _decodedSources_ be a new empty List.
-        1. Let _sourcesContentCount_ be the the number of elements in _sourcesContent_.
-        1. Let _sourceUrlPrefix_ be *""*.
+        1. Let _sourcesContentCount_ be the number of elements in _sourcesContent_.
+        1. Let _sourceUrlPrefix_ be the empty String.
         1. If _sourceRoot_ ≠ *null*, then
           1. If _sourceRoot_ ends with the code point U+002F (SOLIDUS), then
             1. Set _sourceUrlPrefix_ to _sourceRoot_.
@@ -1360,6 +1382,7 @@
           1. If _ignoreList_ contains _index_, set _decodedSource_.[[Ignored]] to *true*.
           1. If _sourcesContentCount_ > _index_, set _decodedSource_.[[Content]] to _sourcesContent_[_index_].
           1. Append _decodedSource_ to _decodedSources_.
+          1. Set _index_ to _index_ + 1.
         1. Return _decodedSources_.
       </emu-alg>
 
@@ -1421,7 +1444,7 @@
   <emu-clause id="sec-DecodeIndexSourceMap" type="abstract operation">
     <h1>
       DecodeIndexSourceMap (
-        _json_: an Object,
+        _json_: a JSON object,
         _baseURL_: an URL,
       ): a Decoded Source Map Record
     </h1>
@@ -1457,7 +1480,7 @@
             1. NOTE: This part of the decoding algorithm checks that entries of the sections field of index source maps are ordered and do not overlap. While it is expected that generators should not produce index source maps with overlapping sections, source map consumers may, for example, only check the simpler condition that the section offsets are ordered.
           1. Let _mapField_ be JSONObjectGet(_section_, *"map"*).
           1. If _mapField_ is not a JSON object, throw an error.
-          1. Let _decodedSectionCompletion_ be Completion(DecodeSourceMap(_json_, _baseURL_)).
+          1. Let _decodedSectionCompletion_ be Completion(DecodeSourceMap(_mapField_, _baseURL_)).
           1. If _decodedSectionCompletion_ is a throw completion, then
             1. Optionally report an error.
           1. Else,
@@ -1474,7 +1497,7 @@
             1. Set _sourceMap_.[[Mappings]] to the list-concatenation of _sourceMap_.[[Mappings]] and _offsetMappings_.
             1. Set _previousOffsetPosition_ to _offsetPosition_.
             1. If _offsetMappings_ is not empty, set _previousLastMapping_ to the last element of _offsetMappings_.
-        1. Return _sourceMap_.
+      1. Return _sourceMap_.
     </emu-alg>
 
     <emu-note>
@@ -1530,16 +1553,10 @@
         <p>The following JavaScript code links to a source map, but it does not do so <emu-xref href="#umambiguous-linking">unambiguously</emu-xref>:</p>
 
         <pre><code class="javascript">let a = &#x60;
-&#x2F;&#x2F;# sourceMappingURL=foo.js.map
-&#x2F;&#x2F;&#x60;</code></pre>
+//# sourceMappingURL=foo.js.map
+// &#x60;</code></pre>
 
-        <p>Extracting a source map URL from it <emu-xref href="#sec-JavaScriptExtractSourceMapURL-through-parsing">through parsing</emu-xref> gives *null*, while <emu-xref href="#sec-JavaScriptExtractSourceMapURL-without-parsing">without parsing</emu-xref> gives `foo.js.map`.</p>
-      </emu-note>
-
-      <emu-note issue>
-        <p>Having multiple ways to extract a source map URL, that can lead to different results, can have negative security and privacy implications. Implementations that need to detect which source maps are potentially going to be loaded are strongly encouraged to always apply both algorithms, rather than just assuming that they will give the same result.</p>
-
-        <p>A fix to this problem is being worked on, and is expected to be included in a future version of the standard. It will likely involve early returning from the below algorithms whenever there is a comment (or comment-like) that contains the characters U+0060 (`), U+0022 ("), or U+0027 ('), or the the sequence U+002A U+002F (*/).</p>
+        <p>Extracting a source map URL from it <emu-xref href="#sec-JavaScriptExtractSourceMapURL-through-parsing">through parsing</emu-xref> gives `foo.js.map`, while <emu-xref href="#sec-JavaScriptExtractSourceMapURL-without-parsing">without parsing</emu-xref> gives *null*.</p>
       </emu-note>
 
       <emu-clause id="sec-JavaScriptExtractSourceMapURL" type="abstract operation">
@@ -1556,9 +1573,9 @@
         <p>To extract a source map URL <dfn id="sec-JavaScriptExtractSourceMapURL-through-parsing">through parsing</dfn>:</p>
 
         <emu-alg>
-          1. Let _tokens_ be the List of tokens obtained by parsing _source_ according to <emu-xref href="#sec-ecmascript-language-lexical-grammar">ECMA-262's lexical grammar</emu-xref>.
-          1. For each nonterminal _token_ in _tokens_, in reverse order, do
-            1. If _token_ is not |SingleLineComment| or |MultiLineComment|, return *null*.
+          1. Let _tokens_ be the List of <emu-xref href="#sec-ecmascript-language-lexical-grammar">input elements</emu-xref> obtained by parsing _source_ according to <emu-xref href="#sec-ecmascript-language-lexical-grammar">ECMA-262's lexical grammar</emu-xref>.
+          1. For each nonterminal _token_ of _tokens_, in reverse order, do
+            1. If _token_ is not |SingleLineComment|, |WhiteSpace|, or |LineTerminatorSequence|, return *null*.
             1. Let _comment_ be the content of _token_.
             1. Let _sourceMapURL_ be MatchSourceMapURL(_comment_).
             1. If _sourceMapURL_ is a String, return _sourceMapURL_.
@@ -1570,79 +1587,36 @@
 
         <emu-alg>
           1. Let _lines_ be StringSplit(_source_, « *"\u000D\u000A"*, *"\u000A"*, *"\u000D"*, *"\u2028"*, *"\u2029"* »).
-          1. NOTE: The regular expression above matches the |LineTerminatorSequence| production.
-          1. Let _lastURL_ be *null*.
-          1. For each String _lineStr_ in _lines_, do
+          1. NOTE: The list of strings above matches the |LineTerminatorSequence| production.
+          1. For each String _lineStr_ of _lines_, in reverse List order, do
             1. Let _line_ be StringToCodePoints(_lineStr_).
             1. Let _position_ be 0.
             1. Let _lineLength_ be the length of _line_.
             1. Repeat, while _position_ &lt; _lineLength_,
               1. Let _first_ be _line_[_position_].
-              1. Set _position_ to _position_ + 1.
-              1. If _first_ is U+002F (SOLIDUS) and _position_ &lt; _lineLength_, then
-                1. Let _second_ be _line_[_position_].
+              1. If _first_ is U+002F (SOLIDUS) and _position_ + 1 &lt; _lineLength_, then
                 1. Set _position_ to _position_ + 1.
+                1. Let _second_ be _line_[_position_].
                 1. If _second_ is U+002F (SOLIDUS), then
+                  1. Set _position_ to _position_ + 1.
                   1. Let _comment_ be the substring of _lineStr_ from _position_ to _lineLength_.
+                  1. If _comment_ contains one of the code points U+0022 (QUOTATION MARK), U+0027 (APOSTROPHE), or U+0060 (GRAVE ACCENT), then
+                    1. Return *null*.
+                  1. If _comment_ contains the code point U+002A (ASTERISK) immediately followed by the code point U+002F (SOLIDUS), then
+                    1. Return *null*.
                   1. Let _sourceMapURL_ be MatchSourceMapURL(_comment_).
-                  1. If _sourceMapURL_ is a String, set _lastURL_ to _sourceMapURL_.
+                  1. If _sourceMapURL_ is a String, return _sourceMapURL_.
                   1. Set _position_ to _lineLength_.
-                1. Else if _second_ is U+002A (ASTERISK), then
-                  1. Let _commentCp_ be a new empty List.
-                  1. Repeat, while _position_ + 1 &lt; _lineLength_,
-                    1. Let _c1_ be _line_[_position_].
-                    1. Set _position_ to _position_ + 1.
-                    1. Let _c2_ be _line_[_position_].
-                    1. If _c1_ is U+002A (ASTERISK) and _c2_ is U+002F (SOLIDUS), then
-                      1. Set _position_ to _position_ + 1.
-                      1. Let _sourceMapURL_ be MatchSourceMapURL(CodePointsToString(_commentCp_)).
-                      1. If _sourceMapURL_ is a String, set _lastURL_ to _sourceMapURL_.
-                    1. Append _c1_ to _commentCp_.
                 1. Else,
-                  1. Set _lastURL_ to *null*.
-              1. Else if _first_ is not an ECMAScript |WhiteSpace|, then
-                1. Set _lastURL_ to *null*.
-              1. NOTE: We reset _lastURL_ to *null* whenever we find a non-comment code character.
-          1. Return _lastURL_.
+                  1. Return *null*.
+              1. Else if _first_ is an ECMAScript |WhiteSpace|, then
+                1. Set _position_ to _position_ + 1.
+              1. Else,
+                1. Return *null*.
+          1. Return *null*.
         </emu-alg>
         <emu-note>
-          The algorithm above has been designed so that the source lines can be iterated in reverse order, returning early after scanning through a line that contains a `sourceMappingURL` comment.
-        </emu-note>
-        <emu-note>
-          <p>The algorithm above is equivalent to the following JavaScript implementation:</p>
-
-          <pre><code class="javascript">const JS_NEWLINE = /^/m;
-
-// This RegExp will always match one of the following:
-// - single-line comments
-// - "single-line" multi-line comments
-// - unclosed multi-line comments
-// - just trailing whitespaces
-// - a code character
-// The loop below differentiates between all these cases.
-const JS_COMMENT =
-  /\s*(?:\/\/(?&lt;single&gt;.*)|\/\*(?&lt;multi&gt;.*?)\*\/|\/\*.*|$|(?&lt;code&gt;[^\/]+))/uym;
-
-const PATTERN = /^[@#]\s*sourceMappingURL=(\S*?)\s*$/;
-
-let lastURL = null;
-for (const line of source.split(JS_NEWLINE)) {
-  JS_COMMENT.lastIndex = 0;
-  while (JS_COMMENT.lastIndex &lt; line.length) {
-    let commentMatch = JS_COMMENT.exec(line).groups;
-    let comment = commentMatch.single ?? commentMatch.multi;
-    if (comment != null) {
-      let match = PATTERN.exec(comment);
-      if (match !== null) lastURL = match[1];
-    } else if (commentMatch.code != null) {
-      lastURL = null;
-    } else {
-      // We found either trailing whitespaces or an unclosed comment.
-      // Assert: JS_COMMENT.lastIndex === line.length
-    }
-  }
-}
-return lastURL;</code></pre>
+          <p>If _source_ can be parsed without error and extracting a source map URL from it <emu-xref href="#sec-JavaScriptExtractSourceMapURL-without-parsing">without parsing</emu-xref> gives a non-*null* result, extracting it <emu-xref href="#sec-JavaScriptExtractSourceMapURL-through-parsing">through parsing</emu-xref> will give the same result.</p>
         </emu-note>
 
         <emu-clause type="abstract operation" id="sec-MatchSourceMapURL">
@@ -1839,7 +1813,7 @@ return lastURL;</code></pre>
 
     <p>It is getting more common to have tools generate sources from some DSL (templates) or compile TypeScript → JavaScript → minified JavaScript, resulting in multiple translations before the final source map is created. This problem can be handled in one of two ways. The easy but lossy way is to ignore the intermediate steps in the process for the purposes of debugging, the source location information from the translation is either ignored (the intermediate translation is considered the “Original Source”) or the source location information is carried through (the intermediate translation hidden). The more complete way is to support multiple levels of mapping: if the Original Source also has a source map reference, the user is given the choice of using that as well.</p>
 
-    <p>However, it is unclear what a "source map reference" looks like in anything other than JavaScript. More specifically, what a source map reference looks like in a language that doesn't support JavaScript-style single-line comments.</p>
+    <p>However, it is unclear what a “source map reference” looks like in anything other than JavaScript. More specifically, what a source map reference looks like in a language that doesn't support JavaScript-style single-line comments.</p>
   </emu-annex>
 </emu-annex>
 
