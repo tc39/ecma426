@@ -297,11 +297,11 @@
       TerminalDigit
       ContinuationDigit VlqDigitList
 
-    TerminalDigit ::
+    TerminalDigit :: one of
       `A` `B` `C` `D` `E` `F` `G` `H` `I` `J` `K` `L` `M` `N` `O` `P` `Q` `R`
       `S` `T` `U` `V` `W` `X` `Y` `Z` `a` `b` `c` `d` `e` `f`
 
-    ContinuationDigit ::
+    ContinuationDigit :: one of
       `g` `h` `i` `j` `k` `l` `m` `n` `o` `p` `q` `r` `s` `t` `u` `v` `w` `x`
       `y` `z` `0` `1` `2` `3` `4` `5` `6` `7` `8` `9` `+` `/`
   </emu-grammar>
@@ -347,7 +347,7 @@
       1. Return _left_ + _right_ × 2<sup>5</sup>.
     </emu-alg>
     <emu-grammar>
-      TerminalDigit ::
+      TerminalDigit :: one of
         `A` `B` `C` `D` `E` `F` `G` `H` `I` `J` `K` `L` `M` `N` `O` `P` `Q` `R`
         `S` `T` `U` `V` `W` `X` `Y` `Z` `a` `b` `c` `d` `e` `f`
     </emu-grammar>
@@ -358,7 +358,7 @@
       1. Return _value_.
     </emu-alg>
     <emu-grammar>
-      ContinuationDigit ::
+      ContinuationDigit :: one of
         `g` `h` `i` `j` `k` `l` `m` `n` `o` `p` `q` `r` `s` `t` `u` `v` `w` `x`
         `y` `z` `0` `1` `2` `3` `4` `5` `6` `7` `8` `9` `+` `/`
     </emu-grammar>
@@ -685,7 +685,7 @@
         1. Let _sources_ be DecodeSourceMapSources(_baseURL_, _sourceRootField_, _sourcesField_, _sourcesContentField_, _ignoreListField_).
         1. Let _namesField_ be GetOptionalListOfStrings(_json_, *"names"*).
         1. Let _mappings_ be DecodeMappings(_mappingsField_, _namesField_, _sources_).
-        1. [declared="a,b"] Sort _mappings_ in ascending order, with a Decoded Mapping Record _a_ being less than a Decoded Mapping Record _b_ if ComparePositions(_a_.[[GeneratedPosition]], _b_.[[GeneratedPosition]]) is ~lesser~.
+        1. Set _mappings_ to SortMappings(_mappings_).
         1. Return the Decoded Source Map Record { [[File]]: _fileField_, [[Sources]]: _sources_, [[Mappings]]: _mappings_ }.
       </emu-alg>
 
@@ -1054,6 +1054,27 @@
       </emu-alg>
     </emu-clause>
 
+    <emu-clause id="sec-sortmappings" type="abstract operation">
+      <h1>
+        SortMappings (
+          _mappings_: a List of Decoded Mapping Records,
+        ): a List of Decoded Mapping Records
+      </h1>
+      <dl class="header">
+        <dt>description</dt>
+        <dd>It returns a new List containing the elements of _mappings_ ordered by their [[GeneratedPosition]] fields. Elements whose generated positions are equal keep their relative order from _mappings_.</dd>
+      </dl>
+      <emu-alg>
+        1. [declared="a,b"] Let _sortedMappings_ be a List whose elements are exactly the elements of _mappings_, ordered such that for any two elements _a_ and _b_ of _sortedMappings_:
+          * if ComparePositions(_a_.[[GeneratedPosition]], _b_.[[GeneratedPosition]]) is ~lesser~, _a_ precedes _b_.
+          * if ComparePositions(_a_.[[GeneratedPosition]], _b_.[[GeneratedPosition]]) is ~equal~, _a_ precedes _b_ if and only if _a_ precedes _b_ in _mappings_.
+        1. Return _sortedMappings_.
+      </emu-alg>
+      <emu-note>
+        <p>SortMapping performs a stable sort: it does not change the relative position of two elements that compare equal.</p>
+      </emu-note>
+    </emu-clause>
+
     <emu-clause id="sec-mappings-for-generated-javascript-code">
       <h1>Mappings for generated JavaScript code</h1>
 
@@ -1094,7 +1115,7 @@
           <p>The |BindingIdentifier| for |FunctionDeclaration|, |FunctionExpression|, |AsyncFunctionDeclaration|, |AsyncFunctionExpression|, |GeneratorDeclaration|, |GeneratorExpression|, |AsyncGeneratorDeclaration|, and |AsyncGeneratorExpression| if it exists, or the opening parenthesis `(` preceding the |FormalParameters| otherwise.</p>
 
           <p>
-            Source map generators may chose to emit a named mapping on the opening parenthesis regardless of
+            Source map generators may choose to emit a named mapping on the opening parenthesis regardless of
             the presence of the |BindingIdentifier|.
           </p>
         </li>
@@ -1107,13 +1128,13 @@
             </li>
             <li>
               <p>The opening parenthesis `(` where |ArrowFunction| or |AsyncArrowFunction| is produced with |ArrowFormalParameters|.</p>
-              <p>Source map generators may chose to additionally emit a named mapping on the `=>` token for consistency with the previous case.</p>
+              <p>Source map generators may choose to additionally emit a named mapping on the `=>` token for consistency with the previous case.</p>
             </li>
           </ul>
         </li>
         <li>
           <p>The |ClassElementName| for |MethodDefinition|. This includes generators, async methods, async generators and accessors. For |MethodDefinition| where |ClassElementName| is *"constructor"*, the [[Name]] should be the original class name if applicable.</p>
-          <p>Source map generators may chose to additionally emit a named mapping on the opening parenthesis `(`.</p>
+          <p>Source map generators may choose to additionally emit a named mapping on the opening parenthesis `(`.</p>
         </li>
         <li>
           <p>Source map generators may emit named mapping for |IdentifierReference| in |Expression|.</p>
