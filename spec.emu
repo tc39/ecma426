@@ -403,10 +403,6 @@
       1. Assert: _result_ is a JSON value.
       1. Return _result_.
     </emu-alg>
-
-    <emu-note type="editor">
-      This abstract operation is in the process of being exposed by ECMA-262 itself, at <a href="https://github.com/tc39/ecma262/pull/3540">tc39/ecma262#3540</a>.
-    </emu-note>
   </emu-clause>
 
   <emu-clause id="sec-JSONObjectGet" type="abstract operation">
