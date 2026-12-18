@@ -961,7 +961,7 @@
             1. Optionally report an error.
             1. Return.
           1. Let _position_ be a new Position Record { [[Line]]: _state_.[[GeneratedLine]], [[Column]]: _state_.[[GeneratedColumn]] }.
-          1. Let _decodedMapping_ be a new DecodedMappingRecord { [[GeneratedPosition]]: _position_, [[OriginalPosition]]: *null*, [[Name]]: *null* }.
+          1. Let _decodedMapping_ be a new Decoded Mapping Record { [[GeneratedPosition]]: _position_, [[OriginalPosition]]: *null*, [[Name]]: *null* }.
           1. Append _decodedMapping_ to _mappings_.
         </emu-alg>
         <emu-grammar>
@@ -987,7 +987,7 @@
             1. Perform DecodeMappingsField of |Name| with arguments _state_, _mappings_, _names_ and _sources_.
             1. If _state_.[[NameIndex]] &lt; 0 or _state_.[[NameIndex]] ≥ the number of elements of _names_, optionally report an error.
             1. Else, set _name_ to _names_[_state_.[[NameIndex]]].
-          1. Let _decodedMapping_ be a new DecodedMappingRecord { [[GeneratedPosition]]: _generatedPosition_, [[OriginalPosition]]: _originalPosition_, [[Name]]: _name_ }.
+          1. Let _decodedMapping_ be a new Decoded Mapping Record { [[GeneratedPosition]]: _generatedPosition_, [[OriginalPosition]]: _originalPosition_, [[Name]]: _name_ }.
           1. Append _decodedMapping_ to _mappings_.
         </emu-alg>
         <emu-grammar>
@@ -1039,7 +1039,7 @@
           _rawMappings_: a String,
           _names_: a List of Strings,
           _sources_: a List of Decoded Source Records,
-        ): a List of Decoded Mapping Record
+        ): a List of Decoded Mapping Records
       </h1>
       <dl class="header"></dl>
       <emu-alg>
@@ -1071,7 +1071,7 @@
         1. Return _sortedMappings_.
       </emu-alg>
       <emu-note>
-        <p>SortMapping performs a stable sort: it does not change the relative position of two elements that compare equal.</p>
+        <p>SortMappings performs a stable sort: it does not change the relative position of two elements that compare equal.</p>
       </emu-note>
     </emu-clause>
 
