@@ -896,23 +896,23 @@
           </tr>
           <tr>
             <td>[[GeneratedColumn]]</td>
-            <td>a non-negative integer</td>
+            <td>an integer</td>
           </tr>
           <tr>
             <td>[[SourceIndex]]</td>
-            <td>a non-negative integer</td>
+            <td>an integer</td>
           </tr>
           <tr>
             <td>[[OriginalLine]]</td>
-            <td>a non-negative integer</td>
+            <td>an integer</td>
           </tr>
           <tr>
             <td>[[OriginalColumn]]</td>
-            <td>a non-negative integer</td>
+            <td>an integer</td>
           </tr>
           <tr>
             <td>[[NameIndex]]</td>
-            <td>a non-negative integer</td>
+            <td>an integer</td>
           </tr>
         </table>
       </emu-table>
