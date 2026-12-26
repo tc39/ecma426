@@ -1460,19 +1460,19 @@
           <dt>description</dt>
           <dd>It extracts a source map URL from a <strong>WebAssembly</strong> binary source.</dd>
         </dl>
-      </emu-clause>
-      <emu-alg>
-        1. Let _module_ be module_decode(_bytes_).
-        1. If _module_ is WebAssembly error, return *null*.
-        1. For each custom section _customSection_ of _module_, do
-          1. Let _name_ be the `name` of _customSection_.
-          1. If CodePointsToString(_name_) is *"sourceMappingURL"*, then
-            1. Let _value_ be the `bytes` of _customSection_.
-            1. Return CodePointsToString(_value_).
-        1. Return *null*.
-      </emu-alg>
+        <emu-alg>
+          1. Let _module_ be module_decode(_bytes_).
+          1. If _module_ is WebAssembly error, return *null*.
+          1. For each custom section _customSection_ of _module_, do
+            1. Let _name_ be the `name` of _customSection_.
+            1. If CodePointsToString(_name_) is *"sourceMappingURL"*, then
+              1. Let _value_ be the `bytes` of _customSection_.
+              1. Return CodePointsToString(_value_).
+          1. Return *null*.
+        </emu-alg>
 
-      <p>Since WebAssembly is not a textual format and it does not support comments, it supports a single unambiguous extraction method. The URL is encoded as a WebAssembly name, and it's placed as the content of the custom section. It is invalid for tools that generate WebAssembly code to generate two or more custom sections with the `sourceMappingURL` name.</p>
+        <p>Since WebAssembly is not a textual format and it does not support comments, it supports a single unambiguous extraction method. The URL is encoded as a WebAssembly name, and it's placed as the content of the custom section. It is invalid for tools that generate WebAssembly code to generate two or more custom sections with the `sourceMappingURL` name.</p>
+      </emu-clause>
     </emu-clause>
   </emu-clause>
 
