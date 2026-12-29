@@ -327,7 +327,7 @@
   </emu-clause>
 
   <emu-clause id="sec-VLQUnsignedValue" type="sdo">
-    <h1>VLQUnsignedValue ( ): an non-negative integer</h1>
+    <h1>VLQUnsignedValue ( ): a non-negative integer</h1>
     <dl class="header"></dl>
     <emu-grammar>
       Vlq :: VlqDigitList
@@ -542,13 +542,13 @@
   <emu-clause id="sec-ComparePositions" type="abstract operation">
     <h1>
       ComparePositions (
-        _first_: a Position Record or a Original Position Record,
-        _second_: a Position Record or a Original Position Record,
+        _first_: a Position Record or an Original Position Record,
+        _second_: a Position Record or an Original Position Record,
       ): ~lesser~, ~equal~ or ~greater~
     </h1>
     <dl class="header">
       <dt>description</dt>
-      <dd>It returns ~lesser~, ~equal~ or ~greater~ depending whether _first_ occurs before, is equal or occurs after _second_ respectively. The [[Source]] field of Original Position Records are ignored.</dd>
+      <dd>It returns ~lesser~, ~equal~ or ~greater~ depending whether _first_ occurs before, is equal or occurs after _second_ respectively. The [[Source]] field of Original Position Records is ignored.</dd>
     </dl>
     <emu-alg>
       1. If _first_.[[Line]] &lt; _second_.[[Line]], return ~lesser~.
@@ -829,7 +829,7 @@
         </tr>
         <tr>
           <td>[[OriginalPosition]]</td>
-          <td>a Original Position Record or *null*</td>
+          <td>an Original Position Record or *null*</td>
         </tr>
         <tr>
           <td>[[Name]]</td>
